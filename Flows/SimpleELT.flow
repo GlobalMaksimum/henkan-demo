@@ -1,4 +1,12 @@
 nodes:
+  - name: AggOnVertica
+    type: transform
+    config:
+      target: vertica
+      sql_file: sql/f_atrueflow_aggonvertica.sql
+      explain_only: false
+    dependsOn:
+      - TruncateVertica
   - name: PGToVertica
     type: transfer
     config:
@@ -12,14 +20,13 @@ nodes:
       source_table: public.lineitem
     dependsOn:
       - TruncateTableFirst
-  - name: AggOnVertica
+  - name: TruncateTableFirst
     type: transform
     config:
       target: vertica
-      sql_file: sql/f_atrueflow_aggonvertica.sql
+      sql_file: sql/f_atrueflow_truncatetablefirst.sql
       explain_only: false
-    dependsOn:
-      - TruncateVertica
+    dependsOn: []
   - name: TruncateVertica
     type: transform
     config:
@@ -28,11 +35,4 @@ nodes:
       explain_only: false
     dependsOn:
       - PGToVertica
-  - name: TruncateTableFirst
-    type: transform
-    config:
-      target: vertica
-      sql_file: sql/f_atrueflow_truncatetablefirst.sql
-      explain_only: false
-    dependsOn: []
 config: {}

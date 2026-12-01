@@ -1,21 +1,21 @@
 nodes:
-  - name: load_cdr
-    type: transform
-    config:
-      target: vertica
-      sql_file: Flows/sql/f_yemek_sepeti_load_cdr.sql
-      explain_only: false
-    dependsOn: []
-  - name: dim_customer
+  - name: dim-customer
     type: scd
     config:
       subtype: indb
-      conf: Flows/conf/f_yemek_sepeti_dim_customer.json
+      conf: Flows/conf/f_yemek_sepeti_dim-customer.json
       target: vertica
       explain_only: false
       source_table: henkan_demo.customer
       change_tolerance: '10'
       target_table: henkan_demo.dim_customer
     dependsOn:
-      - load_cdr
+      - load-cdr
+  - name: load-cdr
+    type: transform
+    config:
+      target: vertica
+      sql_file: Flows/sql/f_yemek_sepeti_load-cdr.sql
+      explain_only: false
+    dependsOn: []
 config: {}

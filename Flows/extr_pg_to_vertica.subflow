@@ -1,97 +1,9 @@
 nodes:
-  - name: transfer_orders_pg_to_vertica
+  - name: transfer-customer-pg-to-vertica
     type: transfer
     config:
       subtype: spark
-      conf: conf/s_extr_pg_to_vertica_transfer_orders_pg_to_vertica.json
-      source: PGLab
-      target: vertica
-      source_table: public.orders
-      explain_only: false
-      empty_source_check: true
-      target_table: extr_pg_public.orders
-    dependsOn:
-      - truncate_extr_pg_public_orders
-  - name: truncate_extr_pg_public_orders
-    type: transform
-    config:
-      target: vertica
-      sql_file: sql/s_extr_pg_to_vertica_truncate_extr_pg_public_orders.sql
-      explain_only: false
-    dependsOn: []
-  - name: truncate_tableextr_pg_public_lineitem
-    type: transform
-    config:
-      target: vertica
-      sql_file: sql/s_extr_pg_to_vertica_truncate_tableextr_pg_public_lineitem.sql
-      explain_only: false
-    dependsOn: []
-  - name: truncate_table_extr_pg_public_part
-    type: transform
-    config:
-      target: vertica
-      sql_file: sql/s_extr_pg_to_vertica_truncate_table_extr_pg_public_part.sql
-      explain_only: false
-    dependsOn: []
-  - name: truncate_table_extr_pg_public_supplier
-    type: transform
-    config:
-      target: vertica
-      sql_file: sql/s_extr_pg_to_vertica_truncate_table_extr_pg_public_supplier.sql
-      explain_only: false
-    dependsOn: []
-  - name: transfer_lineitem_pg_to_vertica
-    type: transfer
-    config:
-      subtype: spark
-      conf: conf/s_extr_pg_to_vertica_transfer_lineitem_pg_to_vertica.json
-      source: PGLab
-      target: vertica
-      source_table: public.lineitem
-      explain_only: false
-      empty_source_check: true
-      target_table: extr_pg_public.lineitem
-    dependsOn:
-      - truncate_tableextr_pg_public_lineitem
-  - name: transfer_part_pg_to_vertica
-    type: transfer
-    config:
-      subtype: spark
-      conf: conf/s_extr_pg_to_vertica_transfer_part_pg_to_vertica.json
-      source: PGLab
-      target: vertica
-      source_table: public.part
-      explain_only: false
-      empty_source_check: true
-      target_table: extr_pg_public.part
-    dependsOn:
-      - truncate_table_extr_pg_public_part
-  - name: transfer_supplier_pg_to_vertica
-    type: transfer
-    config:
-      subtype: spark
-      conf: conf/s_extr_pg_to_vertica_transfer_supplier_pg_to_vertica.json
-      source: PGLab
-      target: vertica
-      source_table: public.supplier
-      explain_only: false
-      empty_source_check: true
-      target_table: extr_pg_public.supplier
-    dependsOn:
-      - truncate_table_extr_pg_public_supplier
-  - name: truncate_table_extr_pg_public_customer
-    type: transform
-    config:
-      target: vertica
-      sql_file: >-
-        Flows/sql/s_extr_pg_to_vertica_truncate_table_extr_pg_public_customer.sql
-      explain_only: false
-    dependsOn: []
-  - name: transfer_customer_pg_to_vertica
-    type: transfer
-    config:
-      subtype: spark
-      conf: Flows/conf/s_extr_pg_to_vertica_transfer_customer_pg_to_vertica.json
+      conf: Flows/conf/s_extr_pg_to_vertica_transfer-customer-pg-to-vertica.json
       source: PGLab
       target: vertica
       source_table: public.customer
@@ -99,5 +11,93 @@ nodes:
       empty_source_check: true
       target_table: extr_pg_public.customer
     dependsOn:
-      - truncate_table_extr_pg_public_customer
+      - truncate-table-extr-pg-public-customer
+  - name: transfer-lineitem-pg-to-vertica
+    type: transfer
+    config:
+      subtype: spark
+      conf: conf/s_extr_pg_to_vertica_transfer-lineitem-pg-to-vertica.json
+      source: PGLab
+      target: vertica
+      source_table: public.lineitem
+      explain_only: false
+      empty_source_check: true
+      target_table: extr_pg_public.lineitem
+    dependsOn:
+      - truncate-tableextr-pg-public-lineitem
+  - name: transfer-orders-pg-to-vertica
+    type: transfer
+    config:
+      subtype: spark
+      conf: conf/s_extr_pg_to_vertica_transfer-orders-pg-to-vertica.json
+      source: PGLab
+      target: vertica
+      source_table: public.orders
+      explain_only: false
+      empty_source_check: true
+      target_table: extr_pg_public.orders
+    dependsOn:
+      - truncate-extr-pg-public-orders
+  - name: transfer-part-pg-to-vertica
+    type: transfer
+    config:
+      subtype: spark
+      conf: conf/s_extr_pg_to_vertica_transfer-part-pg-to-vertica.json
+      source: PGLab
+      target: vertica
+      source_table: public.part
+      explain_only: false
+      empty_source_check: true
+      target_table: extr_pg_public.part
+    dependsOn:
+      - truncate-table-extr-pg-public-part
+  - name: transfer-supplier-pg-to-vertica
+    type: transfer
+    config:
+      subtype: spark
+      conf: conf/s_extr_pg_to_vertica_transfer-supplier-pg-to-vertica.json
+      source: PGLab
+      target: vertica
+      source_table: public.supplier
+      explain_only: false
+      empty_source_check: true
+      target_table: extr_pg_public.supplier
+    dependsOn:
+      - truncate-table-extr-pg-public-supplier
+  - name: truncate-extr-pg-public-orders
+    type: transform
+    config:
+      target: vertica
+      sql_file: sql/s_extr_pg_to_vertica_truncate-extr-pg-public-orders.sql
+      explain_only: false
+    dependsOn: []
+  - name: truncate-table-extr-pg-public-customer
+    type: transform
+    config:
+      target: vertica
+      sql_file: >-
+        Flows/sql/s_extr_pg_to_vertica_truncate_table_extr/s_extr_pg_to_vertica_truncate-table-extr-pg-public-customer.sql
+      explain_only: false
+    dependsOn: []
+  - name: truncate-table-extr-pg-public-part
+    type: transform
+    config:
+      target: vertica
+      sql_file: sql/s_extr_pg_to_vertica_truncate-table-extr-pg-public-part.sql
+      explain_only: false
+    dependsOn: []
+  - name: truncate-table-extr-pg-public-supplier
+    type: transform
+    config:
+      target: vertica
+      sql_file: sql/s_extr_pg_to_vertica_truncate-table-extr-pg-public-supplier.sql
+      explain_only: false
+    dependsOn: []
+  - name: truncate-tableextr-pg-public-lineitem
+    type: transform
+    config:
+      target: vertica
+      sql_file: sql/s_extr_pg_to_vertica_truncate-tableextr-pg-public-lineitem.sql
+      explain_only: false
+    dependsOn: []
 config: {}

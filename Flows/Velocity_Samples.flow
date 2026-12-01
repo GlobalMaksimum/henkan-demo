@@ -1,10 +1,10 @@
 nodes:
-  - name: VelocityStaticArray
-    type: transform
+  - name: DynamicFilter
+    type: parameter
     config:
+      param_name: DynamicFilter
       target: vertica
-      sql_file: sql/f_Velocity_Samples_velocitystaticarray.sql
-      explain_only: false
+      sql_file: sql/f_velocity_dynamicfilter.sql
     dependsOn: []
   - name: VelocityLoop
     type: transform
@@ -21,11 +21,11 @@ nodes:
       explain_only: false
     dependsOn:
       - DynamicFilter
-  - name: DynamicFilter
-    type: parameter
+  - name: VelocityStaticArray
+    type: transform
     config:
-      param_name: DynamicFilter
       target: vertica
-      sql_file: sql/f_velocity_dynamicfilter.sql
+      sql_file: sql/f_Velocity_Samples_velocitystaticarray.sql
+      explain_only: false
     dependsOn: []
 config: {}

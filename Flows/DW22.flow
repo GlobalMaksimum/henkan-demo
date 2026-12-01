@@ -1,22 +1,28 @@
 nodes:
-  - name: transfer_orders_pg_to_vertica
-    type: transfer
+  - name: dim-customer
+    type: scd
     config:
-      subtype: spark
-      conf: conf/f_dataweekendvertica_transfer_orders_pg_to_vertica.json
-      source: PGLab
+      subtype: indb
+      conf: conf/f_dw22_dim-customer.json
       target: vertica
       explain_only: false
-      empty_source_check: 'true'
-      target_table: henkan_demo.orders
-      sql_file: sql/f_dataweekendvertica_transfer_orders_pg_to_vertica.sql
+      source_table: henkan_demo.customer
+      change_tolerance: 10
+      target_table: henkan_demo.dim_customer
     dependsOn:
-      - param_set_max_orderkey
-  - name: transfer_customers_pg_to_vertica
+      - transfer-customers-pg-to-vertica
+  - name: param-set-max-orderkey
+    type: parameter
+    config:
+      param_name: p_max_orderkey
+      target: vertica
+      sql_file: sql/f_dw22_param-set-max-orderkey.sql
+    dependsOn: []
+  - name: transfer-customers-pg-to-vertica
     type: transfer
     config:
       subtype: spark
-      conf: conf/f_dataweekendvertica_transfer_customers_pg_to_vertica.json
+      conf: conf/f_dw22_transfer-customers-pg-to-vertica.json
       source: PGLab
       target: vertica
       source_table: public.customer
@@ -24,44 +30,38 @@ nodes:
       empty_source_check: 'false'
       target_table: henkan_demo.customer
     dependsOn:
-      - truncate_customers
-  - name: dim_customer
-    type: scd
-    config:
-      subtype: indb
-      conf: conf/f_dataweekendvertica_dim_customer.json
-      target: vertica
-      explain_only: false
-      source_table: henkan_demo.customer
-      change_tolerance: 10
-      target_table: henkan_demo.dim_customer
-    dependsOn:
-      - transfer_customers_pg_to_vertica
-  - name: param_set_max_orderkey
-    type: parameter
-    config:
-      param_name: p_max_orderkey
-      target: vertica
-      sql_file: sql/f_dataweekendvertica_param_set_max_orderkey.sql
-    dependsOn: []
-  - name: truncate_customers
-    type: transform
-    config:
-      target: vertica
-      sql_file: sql/f_dataweekendvertica_truncate_customers.sql
-      explain_only: false
-    dependsOn:
-      - transfer_orders_pg_to_vertica
-  - name: transfer_orders_pg_to_vertica_partitioned
+      - truncate-customers
+  - name: transfer-orders-pg-to-vertica
     type: transfer
     config:
       subtype: spark
-      conf: conf/f_dataweekendvertica_transfer_orders_pg_to_vertica_partitioned.json
+      conf: conf/f_dw22_transfer-orders-pg-to-vertica.json
+      source: PGLab
+      target: vertica
+      explain_only: false
+      empty_source_check: 'true'
+      target_table: henkan_demo.orders
+      sql_file: sql/f_dw22_transfer-orders-pg-to-vertica.sql
+    dependsOn:
+      - param-set-max-orderkey
+  - name: transfer-orders-pg-to-vertica-partitioned
+    type: transfer
+    config:
+      subtype: spark
+      conf: conf/f_dw22_transfer-orders-pg-to-vertica-partitioned.json
       source: PGLab
       target: vertica
       explain_only: false
       empty_source_check: 'false'
       target_table: henkan_demo.orders
-      sql_file: sql/f_dataweekendvertica_transfer_orders_pg_to_vertica_partitioned.sql
+      sql_file: sql/f_dw22_transfer-orders-pg-to-vertica-partitioned.sql
     dependsOn: []
+  - name: truncate-customers
+    type: transform
+    config:
+      target: vertica
+      sql_file: sql/f_dw22_truncate-customers.sql
+      explain_only: false
+    dependsOn:
+      - transfer-orders-pg-to-vertica
 config: {}

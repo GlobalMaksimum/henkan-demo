@@ -1,4 +1,46 @@
 nodes:
+  - name: LoadIntoVertica
+    type: transfer
+    config:
+      subtype: spark
+      conf: conf/f_scd_loadintovertica.json
+      source: hive
+      target: tcsandbox
+      source_table: test.dim_supplier
+      explain_only: false
+      empty_source_check: true
+      target_table: henkan_demo.dim_supplier
+    dependsOn:
+      - TruncateDimOnVertica
+  - name: Refresh-Parameters
+    type: subflow
+    config:
+      flow.name: Refresh-Parameters.subflow
+    dependsOn: []
+  - name: ScdIndb
+    type: scd
+    config:
+      subtype: indb
+      conf: conf/f_simplescd_scdindb.json
+      target: tcsandbox
+      explain_only: false
+      change_tolerance: '100'
+      target_table: henkan_demo.dim_supplier_indb
+      sql_file: sql/f_simplescd_scdindb.sql
+    dependsOn:
+      - TransferSupplierToVertica
+  - name: ScdUpdateless
+    type: scd
+    config:
+      subtype: updateless
+      conf: Flows/conf/f_simplescd_scdupdateless.json
+      target: tcsandbox
+      explain_only: false
+      change_tolerance: '100'
+      sql_file: Flows/sql/f_simplescd_scdupdateless.sql
+      target_table: henkan_demo.dim_supplier_updateless
+    dependsOn:
+      - ScdIndb
   - name: SupplierDimension
     type: scd
     config:
@@ -24,39 +66,6 @@ nodes:
       source_table: public.source_supplier
     dependsOn:
       - Truncate-table
-  - name: TruncateDimOnVertica
-    type: transform
-    config:
-      target: tcsandbox
-      sql_file: sql/f_scd_truncatedimonvertica.sql
-      explain_only: false
-    dependsOn:
-      - SupplierDimension
-  - name: LoadIntoVertica
-    type: transfer
-    config:
-      subtype: spark
-      conf: conf/f_scd_loadintovertica.json
-      source: hive
-      target: tcsandbox
-      source_table: test.dim_supplier
-      explain_only: false
-      empty_source_check: true
-      target_table: henkan_demo.dim_supplier
-    dependsOn:
-      - TruncateDimOnVertica
-  - name: ScdIndb
-    type: scd
-    config:
-      subtype: indb
-      conf: conf/f_simplescd_scdindb.json
-      target: tcsandbox
-      explain_only: false
-      change_tolerance: '100'
-      target_table: henkan_demo.dim_supplier_indb
-      sql_file: sql/f_simplescd_scdindb.sql
-    dependsOn:
-      - TransferSupplierToVertica
   - name: TransferSupplierToVertica
     type: transfer
     config:
@@ -78,20 +87,49 @@ nodes:
       explain_only: false
     dependsOn:
       - Refresh-Parameters
-  - name: truncate-supplier
+  - name: TruncateDimOnVertica
     type: transform
     config:
       target: tcsandbox
-      sql_file: sql/f_SimpleScd_truncate-supplier.sql
+      sql_file: sql/f_scd_truncatedimonvertica.sql
       explain_only: false
     dependsOn:
-      - Refresh-Parameters
-  - name: truncate-henkan-demo-customer
-    type: transform
+      - SupplierDimension
+  - name: dim-customer
+    type: scd
     config:
+      subtype: indb
+      conf: Flows/conf/f_SimpleScd_dim-customer.json
       target: tcsandbox
-      sql_file: Flows/sql/f_SimpleScd_truncate-henkan-demo-customer.sql
       explain_only: false
+      source_table: henkan_demo.customer
+      change_tolerance: 10
+      target_table: henkan_demo.dim_customer
+    dependsOn:
+      - transfer-customer-sqlserver-to-vertica
+  - name: scd-customer
+    type: scd
+    config:
+      subtype: spark
+      conf: Flows/conf/f_SimpleScd_scd-customer.json
+      target: hive
+      explain_only: false
+      source_table: test.customer
+      change_tolerance: 10
+      target_table: test.dim_customer
+    dependsOn:
+      - transfer-customer-sqlserver-to-hive
+  - name: transfer-customer-sqlserver-to-hive
+    type: transfer
+    config:
+      subtype: spark
+      conf: Flows/conf/f_SimpleScd_transfer-customer-sqlserver-to-hive.json
+      source: Sqlserver
+      target: hive
+      source_table: testdb.dbo.customer
+      explain_only: false
+      empty_source_check: true
+      target_table: test.customer
     dependsOn: []
   - name: transfer-customer-sqlserver-to-vertica
     type: transfer
@@ -106,42 +144,6 @@ nodes:
       source_table: TESTDB.dbo.customer
     dependsOn:
       - truncate-henkan-demo-customer
-  - name: dim-customer
-    type: scd
-    config:
-      subtype: indb
-      conf: Flows/conf/f_SimpleScd_dim-customer.json
-      target: tcsandbox
-      explain_only: false
-      source_table: henkan_demo.customer
-      change_tolerance: 10
-      target_table: henkan_demo.dim_customer
-    dependsOn:
-      - transfer-customer-sqlserver-to-vertica
-  - name: transfer-customer-sqlserver-to-hive
-    type: transfer
-    config:
-      subtype: spark
-      conf: Flows/conf/f_SimpleScd_transfer-customer-sqlserver-to-hive.json
-      source: Sqlserver
-      target: hive
-      source_table: testdb.dbo.customer
-      explain_only: false
-      empty_source_check: true
-      target_table: test.customer
-    dependsOn: []
-  - name: scd-customer
-    type: scd
-    config:
-      subtype: spark
-      conf: Flows/conf/f_SimpleScd_scd-customer.json
-      target: hive
-      explain_only: false
-      source_table: test.customer
-      change_tolerance: 10
-      target_table: test.dim_customer
-    dependsOn:
-      - transfer-customer-sqlserver-to-hive
   - name: transfer-dim-customer-hive-to-vertica
     type: transfer
     config:
@@ -163,21 +165,19 @@ nodes:
       explain_only: false
     dependsOn:
       - scd-customer
-  - name: ScdUpdateless
-    type: scd
+  - name: truncate-henkan-demo-customer
+    type: transform
     config:
-      subtype: updateless
-      conf: Flows/conf/f_simplescd_scdupdateless.json
       target: tcsandbox
+      sql_file: Flows/sql/f_SimpleScd_truncate-henkan-demo-customer.sql
       explain_only: false
-      change_tolerance: '100'
-      sql_file: Flows/sql/f_simplescd_scdupdateless.sql
-      target_table: henkan_demo.dim_supplier_updateless
-    dependsOn:
-      - ScdIndb
-  - name: Refresh-Parameters
-    type: subflow
-    config:
-      flow.name: Refresh-Parameters.subflow
     dependsOn: []
+  - name: truncate-supplier
+    type: transform
+    config:
+      target: tcsandbox
+      sql_file: sql/f_SimpleScd_truncate-supplier.sql
+      explain_only: false
+    dependsOn:
+      - Refresh-Parameters
 config: {}

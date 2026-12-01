@@ -1,52 +1,52 @@
 nodes:
-  - name: transfer_cdr_p1
-    type: transform
-    config:
-      target: vertica
-      sql_file: Flows/sql/f_kktcell_demo_transfer_cdr_p1.sql
-      explain_only: false
-    dependsOn:
-      - set_param_max_cdr_ts
-  - name: transfer_cdr_p2
-    type: transform
-    config:
-      target: vertica
-      sql_file: Flows/sql/f_kktcell_demo_transfer_cdr_p2.sql
-      explain_only: false
-    dependsOn:
-      - set_param_max_cdr_ts
-  - name: transfer_cdr_p3
-    type: transform
-    config:
-      target: vertica
-      sql_file: Flows/sql/f_kktcell_demo_transfer_cdr_p3.sql
-      explain_only: false
-    dependsOn:
-      - set_param_max_cdr_ts
-  - name: transfer_cdr_p4
-    type: transform
-    config:
-      target: vertica
-      sql_file: Flows/sql/f_kktcell_demo_transfer_cdr_p4.sql
-      explain_only: false
-    dependsOn:
-      - set_param_max_cdr_ts
-  - name: set_param_max_cdr_ts
-    type: parameter
-    config:
-      param_name: max_cdr_ts
-      target: vertica
-      sql_file: Flows/sql/f_kktcell_demo_set_param_max_cdr_ts.sql
-    dependsOn: []
-  - name: dim_customer
+  - name: dim-customer
     type: scd
     config:
       subtype: indb
-      conf: Flows/conf/f_kktcell_demo_dim_customer.json
+      conf: Flows/conf/f_kktcell_demo_dim-customer.json
       target: vertica
       explain_only: false
       source_table: henkan_demo.customer
       change_tolerance: 10
       target_table: henkan_demo.dim_customer
     dependsOn: []
+  - name: set-param-max-cdr-ts
+    type: parameter
+    config:
+      param_name: max_cdr_ts
+      target: vertica
+      sql_file: Flows/sql/f_kktcell_demo_set-param-max-cdr-ts.sql
+    dependsOn: []
+  - name: transfer-cdr-p1
+    type: transform
+    config:
+      target: vertica
+      sql_file: Flows/sql/f_kktcell_demo_transfer-cdr-p1.sql
+      explain_only: false
+    dependsOn:
+      - set-param-max-cdr-ts
+  - name: transfer-cdr-p2
+    type: transform
+    config:
+      target: vertica
+      sql_file: Flows/sql/f_kktcell_demo_transfer-cdr-p2.sql
+      explain_only: false
+    dependsOn:
+      - set-param-max-cdr-ts
+  - name: transfer-cdr-p3
+    type: transform
+    config:
+      target: vertica
+      sql_file: Flows/sql/f_kktcell_demo_transfer-cdr-p3.sql
+      explain_only: false
+    dependsOn:
+      - set-param-max-cdr-ts
+  - name: transfer-cdr-p4
+    type: transform
+    config:
+      target: vertica
+      sql_file: Flows/sql/f_kktcell_demo_transfer-cdr-p4.sql
+      explain_only: false
+    dependsOn:
+      - set-param-max-cdr-ts
 config: {}

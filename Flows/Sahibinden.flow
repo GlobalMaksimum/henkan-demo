@@ -1,9 +1,9 @@
 nodes:
-  - name: transfer_sahibinden
+  - name: transfer-sahibinden
     type: transfer
     config:
       subtype: spark
-      conf: conf/f_sahibinden_transfer_sahibinden.json
+      conf: conf/f_sahibinden_transfer-sahibinden.json
       source: PGLab
       target: hive
       source_table: public.lineitem
