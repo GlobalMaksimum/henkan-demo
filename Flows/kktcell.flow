@@ -14,6 +14,18 @@ nodes:
       target: vertica
       sql_file: Flows/sql/f_kktcell_param-max-cdr-ts.sql
     dependsOn: []
+  - name: transfer-cdr-day1-to-oracle
+    type: transfer
+    config:
+      subtype: spark
+      conf: Flows/conf/f_kktcell_transfer-cdr-day1-to-oracle.json
+      source: vertica
+      target: Oracle_hey
+      explain_only: false
+      empty_source_check: true
+      target_table: kktcell.cdr_day1
+      sql_file: Flows/sql/f_kktcell_transfer-cdr-day1-to-oracle.sql
+    dependsOn: []
   - name: transfer-cdr-to-oracle
     type: transfer
     config:
@@ -25,17 +37,5 @@ nodes:
       empty_source_check: true
       target_table: kktcell.cdr
       sql_file: Flows/sql/f_kktcell_transfer-cdr-to-oracle.sql
-    dependsOn: []
-  - name: transfer_cdr-day1-to-oracle
-    type: transfer
-    config:
-      subtype: spark
-      conf: Flows/conf/f_kktcell_transfer_cdr-day1-to-oracle.json
-      source: vertica
-      target: Oracle_hey
-      explain_only: false
-      empty_source_check: true
-      target_table: kktcell.cdr_day1
-      sql_file: Flows/sql/f_kktcell_transfer_cdr-day1-to-oracle.sql
     dependsOn: []
 config: {}
