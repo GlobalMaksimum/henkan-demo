@@ -1,4 +1,12 @@
 nodes:
+  - name: AggLineItemSumm
+    type: transform
+    config:
+      target: v360hive
+      sql_file: sql/f_hiveagg_agglineitemsumm.sql
+      explain_only: false
+    dependsOn:
+      - TruncateLineItemSumm
   - name: TransferLineItemToHive
     type: transfer
     config:
@@ -11,14 +19,6 @@ nodes:
       target_table: henkan_demo.lineitem
       source_table: testdb.dbo.lineitem
     dependsOn: []
-  - name: AggLineItemSumm
-    type: transform
-    config:
-      target: v360hive
-      sql_file: sql/f_hiveagg_agglineitemsumm.sql
-      explain_only: false
-    dependsOn:
-      - TruncateLineItemSumm
   - name: TransferLineitemSummToVertica
     type: transfer
     config:
