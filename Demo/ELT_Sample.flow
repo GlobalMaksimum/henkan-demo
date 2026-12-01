@@ -4,11 +4,11 @@ nodes:
     config:
       flow.name: Extr.subflow
     dependsOn: []
-  - name: scd_dim_customer
+  - name: scd-dim-customer
     type: scd
     config:
       subtype: indb
-      conf: Demo/conf/f_elt_sample_scd_dim_customer.json
+      conf: Demo/conf/f_elt_sample_scd-dim-customer.json
       target: vertica
       explain_only: false
       source_table: henkan_demo.customer
@@ -16,11 +16,11 @@ nodes:
       target_table: henkan_demo.dim_customer
     dependsOn:
       - Extr
-  - name: transform_lineitem_summ
+  - name: transform-lineitem-summ
     type: transform
     config:
       target: vertica
-      sql_file: Demo/sql/f_elt_sample_transform_lineitem_summ.sql
+      sql_file: Demo/sql/f_elt_sample_transform-lineitem-summ.sql
       explain_only: false
     dependsOn:
       - Extr
