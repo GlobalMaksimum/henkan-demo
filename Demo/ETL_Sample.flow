@@ -1,21 +1,21 @@
 nodes:
-  - name: transfer_lineitem_sqlserver_to_hive
-    type: transfer
+  - name: generate-customer-scd
+    type: scd
     config:
       subtype: spark
-      conf: Demo/conf/f_etl_sample_transfer_lineitem_sqlserver_to_hive.json
-      source: Sqlserver
+      conf: Demo/conf/f_etl_sample_generate-customer-scd.json
       target: hive
-      source_table: TESTDB.dbo.lineitem
       explain_only: false
-      empty_source_check: 'true'
-      target_table: henkan_demo.lineitem
-    dependsOn: []
-  - name: transfer_customer_sqlserver_to_hive
+      source_table: henkan_demo.customer
+      change_tolerance: '10'
+      target_table: henkan_demo.dim_customer
+    dependsOn:
+      - transfer-customer-sqlserver-to-hive
+  - name: transfer-customer-sqlserver-to-hive
     type: transfer
     config:
       subtype: spark
-      conf: Demo/conf/f_etl_sample_transfer_customer_sqlserver_to_hive.json
+      conf: Demo/conf/f_etl_sample_transfer-customer-sqlserver-to-hive.json
       source: Sqlserver
       target: hive
       source_table: TESTDB.dbo.customer
@@ -23,32 +23,12 @@ nodes:
       empty_source_check: 'true'
       target_table: henkan_demo.customer
     dependsOn:
-      - transfer_lineitem_sqlserver_to_hive
-  - name: generate_customer_scd
-    type: scd
-    config:
-      subtype: spark
-      conf: Demo/conf/f_etl_sample_generate_customer_scd.json
-      target: hive
-      explain_only: false
-      source_table: henkan_demo.customer
-      change_tolerance: '10'
-      target_table: henkan_demo.dim_customer
-    dependsOn:
-      - transfer_customer_sqlserver_to_hive
-  - name: truncate_table_dim_customer_on_vertica
-    type: transform
-    config:
-      target: vertica
-      sql_file: Demo/sql/f_etl_sample_truncate_table_dim_customer_on_vertica.sql
-      explain_only: 'false'
-    dependsOn:
-      - generate_customer_scd
-  - name: transfer_dim_customer_hive_to_vertica
+      - transfer-lineitem-sqlserver-to-hive
+  - name: transfer-dim-customer-hive-to-vertica
     type: transfer
     config:
       subtype: spark
-      conf: Demo/conf/f_etl_sample_transfer_dim_customer_hive_to_vertica.json
+      conf: Demo/conf/f_etl_sample_transfer-dim-customer-hive-to-vertica.json
       source: hive
       target: vertica
       source_table: henkan_demo.dim_customer
@@ -56,28 +36,24 @@ nodes:
       empty_source_check: true
       target_table: henkan_demo.dim_customer
     dependsOn:
-      - truncate_table_dim_customer_on_vertica
-  - name: transform_lineitem_agg
-    type: transform
-    config:
-      target: v360hive
-      sql_file: Demo/sql/f_etl_sample_transform_lineitem_agg.sql
-      explain_only: false
-    dependsOn:
-      - transfer_lineitem_sqlserver_to_hive
-  - name: truncate_lineitem_summ_on_vertica
-    type: transform
-    config:
-      target: vertica
-      sql_file: Demo/sql/f_etl_sample_truncate_lineitem_summ_on_vertica.sql
-      explain_only: false
-    dependsOn:
-      - transform_lineitem_agg
-  - name: transfer_lineitem_summ_hive_to_vertica
+      - truncate-table-dim-customer-on-vertica
+  - name: transfer-lineitem-sqlserver-to-hive
     type: transfer
     config:
       subtype: spark
-      conf: Demo/conf/f_etl_sample_transfer_lineitem_summ_hive_to_vertica.json
+      conf: Demo/conf/f_etl_sample_transfer-lineitem-sqlserver-to-hive.json
+      source: Sqlserver
+      target: hive
+      source_table: TESTDB.dbo.lineitem
+      explain_only: false
+      empty_source_check: 'true'
+      target_table: henkan_demo.lineitem
+    dependsOn: []
+  - name: transfer-lineitem-summ-hive-to-vertica
+    type: transfer
+    config:
+      subtype: spark
+      conf: Demo/conf/f_etl_sample_transfer-lineitem-summ-hive-to-vertica.json
       source: hive
       target: vertica
       source_table: henkan_demo.lineitem_summ
@@ -85,5 +61,29 @@ nodes:
       empty_source_check: true
       target_table: henkan_demo.lineitem_summ
     dependsOn:
-      - truncate_lineitem_summ_on_vertica
+      - truncate-lineitem-summ-on-vertica
+  - name: transform-lineitem-agg
+    type: transform
+    config:
+      target: v360hive
+      sql_file: Demo/sql/f_etl_sample_transform-lineitem-agg.sql
+      explain_only: false
+    dependsOn:
+      - transfer-lineitem-sqlserver-to-hive
+  - name: truncate-lineitem-summ-on-vertica
+    type: transform
+    config:
+      target: vertica
+      sql_file: Demo/sql/f_etl_sample_truncate-lineitem-summ-on-vertica.sql
+      explain_only: false
+    dependsOn:
+      - transform-lineitem-agg
+  - name: truncate-table-dim-customer-on-vertica
+    type: transform
+    config:
+      target: vertica
+      sql_file: Demo/sql/f_etl_sample_truncate-table-dim-customer-on-vertica.sql
+      explain_only: 'false'
+    dependsOn:
+      - generate-customer-scd
 config: {}
