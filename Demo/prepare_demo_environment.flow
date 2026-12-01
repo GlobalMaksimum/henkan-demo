@@ -1,39 +1,31 @@
 nodes:
-  - name: Hive_ddl
+  - name: Hive-ddl
     type: transform
     config:
       target: v360hive
-      sql_file: Demo/sql/f_prepare_demo_environment_hive_ddl.sql
+      sql_file: Demo/sql/f_prepare_demo_environment_hive-ddl.sql
       explain_only: false
     dependsOn: []
-  - name: Vertica_ddl
+  - name: Vertica-ddl
     type: transform
     config:
       target: vertica
-      sql_file: Demo/sql/f_prepare_demo_environment_vertica_ddl.sql
+      sql_file: Demo/sql/f_prepare_demo_environment_vertica-ddl.sql
       explain_only: false
     dependsOn: []
-  - name: transfer_lineitem_pg_to_sqlserver
-    type: transfer
+  - name: sqlserver-ddl
+    type: transform
     config:
-      subtype: spark
-      conf: >-
-        Demo/conf/f_prepare_demo_environment_transfer_lineitem_pg_to_sqlserver.json
-      source: PGLab
       target: Sqlserver
+      sql_file: Demo/sql/f_prepare_demo_environment_sqlserver-ddl.sql
       explain_only: false
-      empty_source_check: true
-      target_table: testdb.dbo.lineitem
-      sql_file: >-
-        Demo/sql/f_prepare_demo_environment_transfer_lineitem_pg_to_sqlserver.sql
-    dependsOn:
-      - sqlserver_ddl
-  - name: transfer_customer_pg_to_sqlserver
+    dependsOn: []
+  - name: transfer-customer-pg-to-sqlserver
     type: transfer
     config:
       subtype: spark
       conf: >-
-        Demo/conf/f_prepare_demo_environment_transfer_customer_pg_to_sqlserver.json
+        Demo/conf/f_prepare_demo_environment_transfer-customer-pg-to-sqlserver.json
       source: PGLab
       target: Sqlserver
       source_table: public.customer
@@ -41,12 +33,20 @@ nodes:
       empty_source_check: true
       target_table: testdb.dbo.customer
     dependsOn:
-      - sqlserver_ddl
-  - name: sqlserver_ddl
-    type: transform
+      - sqlserver-ddl
+  - name: transfer-lineitem-pg-to-sqlserver
+    type: transfer
     config:
+      subtype: spark
+      conf: >-
+        Demo/conf/f_prepare_demo_environment_transfer-lineitem-pg-to-sqlserver.json
+      source: PGLab
       target: Sqlserver
-      sql_file: Demo/sql/f_prepare_demo_environment_sqlserver_ddl.sql
       explain_only: false
-    dependsOn: []
+      empty_source_check: true
+      target_table: testdb.dbo.lineitem
+      sql_file: >-
+        Demo/sql/f_prepare_demo_environment_transfer-lineitem-pg-to-sqlserver.sql
+    dependsOn:
+      - sqlserver-ddl
 config: {}
