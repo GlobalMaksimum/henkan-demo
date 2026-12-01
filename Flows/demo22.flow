@@ -1,21 +1,21 @@
 nodes:
-  - name: transfer_orders_pg_to_vertica
-    type: transfer
+  - name: scd-dim-customer
+    type: scd
     config:
-      subtype: spark
-      conf: conf/f_demo22_transfer_orders_pg_to_vertica.json
-      source: PGLab
+      subtype: indb
+      conf: conf/f_demo22_scd-dim-customer.json
       target: vertica
       explain_only: false
-      empty_source_check: 'true'
-      source_table: public.orders
-      target_table: henkan_demo.orders
-    dependsOn: []
-  - name: transfer_customer_pg_to_vertica
+      change_tolerance: '10'
+      target_table: henkan_demo.dim_customer
+      source_table: henkan_demo.customer
+    dependsOn:
+      - transfer-customer-pg-to-vertica
+  - name: transfer-customer-pg-to-vertica
     type: transfer
     config:
       subtype: spark
-      conf: conf/f_demo22_transfer_customer_pg_to_vertica.json
+      conf: conf/f_demo22_transfer-customer-pg-to-vertica.json
       source: PGLab
       target: vertica
       explain_only: false
@@ -23,32 +23,12 @@ nodes:
       target_table: henkan_demo.customer
       source_table: public.customer
     dependsOn:
-      - truncate_customer
-  - name: truncate_customer
-    type: transform
-    config:
-      target: vertica
-      sql_file: sql/f_demo22_truncate_customer.sql
-      explain_only: false
-    dependsOn:
-      - transfer_orders_pg_to_vertica
-  - name: scd_dim_customer
-    type: scd
-    config:
-      subtype: indb
-      conf: conf/f_demo22_scd_dim_customer.json
-      target: vertica
-      explain_only: false
-      change_tolerance: '10'
-      target_table: henkan_demo.dim_customer
-      source_table: henkan_demo.customer
-    dependsOn:
-      - transfer_customer_pg_to_vertica
-  - name: transfer_lineitem_vertica_to_sqlserver
+      - truncate-customer
+  - name: transfer-lineitem-vertica-to-sqlserver
     type: transfer
     config:
       subtype: spark
-      conf: conf/f_demo22_transfer_lineitem_vertica_to_sqlserver.json
+      conf: conf/f_demo22_transfer-lineitem-vertica-to-sqlserver.json
       source: vertica
       target: Sqlserver
       source_table: henkan_demo.lineitem
@@ -56,4 +36,24 @@ nodes:
       empty_source_check: true
       target_table: TESTDB.dbo.lineitem
     dependsOn: []
+  - name: transfer-orders-pg-to-vertica
+    type: transfer
+    config:
+      subtype: spark
+      conf: conf/f_demo22_transfer-orders-pg-to-vertica.json
+      source: PGLab
+      target: vertica
+      explain_only: false
+      empty_source_check: 'true'
+      source_table: public.orders
+      target_table: henkan_demo.orders
+    dependsOn: []
+  - name: truncate-customer
+    type: transform
+    config:
+      target: vertica
+      sql_file: sql/f_demo22_truncate-customer.sql
+      explain_only: false
+    dependsOn:
+      - transfer-orders-pg-to-vertica
 config: {}

@@ -1,17 +1,4 @@
 nodes:
-  - name: transfer-sandbox-to-vertica-lab-supplier
-    type: transfer
-    config:
-      subtype: spark
-      conf: >-
-        Flows/conf/f_transfer_vertica_lab_to_all_transfer-sandbox-to-vertica-lab-supplier.json
-      source: tcsandbox
-      target: PGLab
-      explain_only: false
-      empty_source_check: true
-      source_table: henkan_demo.supplier
-      target_table: public.supplier
-    dependsOn: []
   - name: transfer-sandbox-to-vertica-lab-source-supplier
     type: transfer
     config:
@@ -26,4 +13,17 @@ nodes:
       target_table: public.source_supplier
     dependsOn:
       - transfer-sandbox-to-vertica-lab-supplier
+  - name: transfer-sandbox-to-vertica-lab-supplier
+    type: transfer
+    config:
+      subtype: spark
+      conf: >-
+        Flows/conf/f_transfer_vertica_lab_to_all_transfer-sandbox-to-vertica-lab-supplier.json
+      source: tcsandbox
+      target: PGLab
+      explain_only: false
+      empty_source_check: true
+      source_table: henkan_demo.supplier
+      target_table: public.supplier
+    dependsOn: []
 config: {}
